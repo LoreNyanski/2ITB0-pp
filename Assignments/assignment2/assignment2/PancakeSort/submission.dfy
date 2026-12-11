@@ -33,11 +33,12 @@ module Submission refines Assignment {
   {
     var size := a.Length;
     while size > 1
+      decreases size -1
       invariant forall i | size - 1 <= i :: sorted(a, i, a.Length)
       invariant multiset(a[..]) == multiset(old(a[..]))
     {
       var m := IndexOfMax(a, size);
-      Flip(a, m);                     
+      Flip(a, m);
       Flip(a, size - 1);
       size := size - 1;
     }

@@ -16,10 +16,37 @@ module Submission refines Assignment {
     // requires reflexive(lte) && transitive(lte) && antisymmetric(lte)
     // requires monotonic(F, lte, M, N)
     // requires exists i, j :: inDomain(M, N, i, j) && F(i, j) == key
-    // ensures inDomain(M, N, m, n)
-    // ensures F(m, n) == key
-    // ensures steps <= M + N + 1
+    ensures inDomain(M, N, m, n)
+    ensures F(m, n) == key
+    ensures steps <= M + N + 1
   {
-      // TODO 
+
+    m := M;
+    n := 0;
+    steps:= 0;
+    
+    assert m>0 ==> lte(F(m-1,n), F(m,n));
+    assert n>0 ==> lte(F(m, n-1), F(m,n));
+    
+    while F(m,n) != key 
+      decreases M + N + 1 - steps
+      invariant 0 <= m <= M
+      invariant 0 <= n <= N
+    {
+      steps := steps + 1;
+      assert F(m,n) != key;
+      // if we need to increase our key
+      if (lte(key, F(m,n))) {
+        n:=n+1; 
+        continue;
+      } 
+      if (lte())
+    }
+    assert F(m,n) == key;
   }
 }
+
+  // for M, for keys a and b on the same n. if a <= b, f(a, n) <= f(b, n) 
+  //(forall i, i', j :: 0 <= i <= i' <= M && 0 <= j <= N ==> lte(F(i, j), F(i', j)))
+  // for N, for keys a and b on the same m. if a <= b, f(m, a) <= f(m, b)
+  //(forall i, j, j' :: 0 <= i <= M && 0 <= j <= j' <= N ==> lte(F(i, j), F(i, j')))

@@ -99,3 +99,24 @@ method Nationalism(a: array<int>)
     }
 }
 
+@TimeLimit(60)
+method shitfuck(a: array<int>, k: int)
+    modifies a
+    requires 0 <= k < a.Length
+{
+    var b := a[..];
+    for i := 0 to k+1
+      modifies a
+      invariant forall j | 0 <= j < i :: a[j] == old(a[k-j])
+      invariant multiset(a[0..i]) == multiset(old(a[k+1-i..k+1])) 
+    {
+      a[i] := b[k-i];
+      assert a[0..i+1] == a[0..i] + a[i..i+1];
+      assert old(a[k+1-(i+1)..k+1]) == old(a[k+1-(i+1)..k+1-i]) + old(a[k+1-i..k+1]);
+      assert multiset(a[0..i+1]) == multiset(old(a[k+1-(i+1)..k+1]));
+    }
+    assert old(a[..]) == b[..];
+    assert forall i | 0 <= i < k+1 :: a[i] == old(a[k-i]);
+    assert multiset(a[0..k+1]) == multiset(old(a[0..k+1]));
+}
+

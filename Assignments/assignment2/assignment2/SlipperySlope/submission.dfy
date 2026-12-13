@@ -31,8 +31,10 @@ module Submission refines Assignment {
       decreases m + N - n
       invariant 0 <= m <= M
       invariant 0 <= n <= N
+      invariant steps == n + (M-m)
       invariant exists i,j :: inDomain(M,N, i,j) && F(i,j) == key && i <= m && j >= n 
     {
+      steps := steps + 1;
       assert F(m,n) != key;
       // if we need to increase our key (key > f(m,n))
       if (!lte(key, F(m,n))) {

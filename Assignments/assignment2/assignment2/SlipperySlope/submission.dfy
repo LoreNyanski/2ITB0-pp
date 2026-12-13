@@ -20,7 +20,6 @@ module Submission refines Assignment {
     ensures F(m, n) == key
     ensures steps <= M + N + 1
   {
-
     m := M;
     n := 0;
     steps:= 0;
@@ -29,18 +28,21 @@ module Submission refines Assignment {
     assert n>0 ==> lte(F(m, n-1), F(m,n));
     
     while F(m,n) != key 
-      decreases M + N + 1 - steps
+      decreases m + N - n
       invariant 0 <= m <= M
       invariant 0 <= n <= N
+      invariant exists i,j :: inDomain(M,N, i,j) && F(i,j) == key && i <= m && j >= n 
     {
-      steps := steps + 1;
       assert F(m,n) != key;
-      // if we need to increase our key
-      if (lte(key, F(m,n))) {
+      // if we need to increase our key (key > f(m,n))
+      if (!lte(key, F(m,n))) {
         n:=n+1; 
         continue;
       } 
-      if (lte())
+      // if we need to decrease our key (key > f(m,n))
+      if (!lte(F(m,n), key)) {
+        m:= m-1;
+      }
     }
     assert F(m,n) == key;
   }
